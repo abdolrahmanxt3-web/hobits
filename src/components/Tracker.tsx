@@ -16,6 +16,7 @@ import {
   type MonthInfo,
 } from "../logic";
 import { HabitMenu } from "./HabitMenu";
+import { SyncPanel } from "./SyncPanel";
 
 /** Number of analysis columns: goal, actual, left, progress, %, streak, best. */
 const A = 7;
@@ -116,6 +117,7 @@ export function Tracker({ store, mi, setYm }: Props) {
                   }}
                 />
               </div>
+              <SyncPanel store={store} />
             </td>
 
             <td colSpan={mi.total} className="panel">
