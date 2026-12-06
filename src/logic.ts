@@ -51,7 +51,7 @@ export const isDone = (data: AppData, date: string, habitId: string) =>
   (data.checks[date] ?? []).includes(habitId);
 
 /** [ticked, scheduled] habit counts for one day. */
-function dayCounts(data: AppData, d: Date): [number, number] {
+export function dayCounts(data: AppData, d: Date): [number, number] {
   const ids = new Set(data.checks[iso(d)] ?? []);
   let done = 0;
   let due = 0;
@@ -79,6 +79,70 @@ export function weekPct(data: AppData, week: Date[]) {
     due += b;
   }
   return due ? Math.round((done / due) * 100) : 0;
+}
+
+/* ---------- "so far" rates: fair comparison between a finished month and the current one ---------- */
+
+const pctOf = (done: number, due: number) => (due ? Math.round((done / due) * 100) : null);
+
+/** First day anything was ticked. Days before it aren't counted in rates (tracking hadn't started). */
+const startCache = new WeakMap<object, string | null>();
+export function trackingStart(data: AppData) {
+  if (startCache.has(data.checks)) return startCache.get(data.checks)!;
+  let first: string | null = null;
+  for (const [k, v] of Object.entries(data.checks)) if (v.length && (!first || k < first)) first = k;
+  startCache.set(data.checks, first);
+  return first;
+}
+/** Is this day inside the tracked period (from the first tick up to today)? */
+export const tracked = (data: AppData, key: string, todayIso: string) => {
+  const s = trackingStart(data);
+  return s !== null && key >= s && key <= todayIso;
+};
+const elapsedDays = (data: AppData, mi: MonthInfo) => {
+  const s = trackingStart(data);
+  return s === null ? [] : mi.days.filter((d) => iso(d) >= s && iso(d) <= mi.todayIso);
+};
+
+/** Share of a habit's scheduled days ticked, up to today. null = no scheduled days yet. */
+export function habitRate(data: AppData, h: Habit, mi: MonthInfo) {
+  if (!activeIn(h, mi.key)) return null;
+  const due = elapsedDays(data, mi).filter((d) => scheduledOn(h, d));
+  return pctOf(due.filter((d) => isDone(data, iso(d), h.id)).length, due.length);
+}
+
+/** Share of all scheduled ticks in the month, up to today. null = nothing scheduled yet. */
+export function monthRate(data: AppData, mi: MonthInfo) {
+  let done = 0;
+  let due = 0;
+  for (const d of elapsedDays(data, mi)) {
+    const [a, b] = dayCounts(data, d);
+    done += a;
+    due += b;
+  }
+  return pctOf(done, due);
+}
+
+export function prevMonth(mi: MonthInfo, today = new Date()) {
+  const d = new Date(mi.year, mi.month - 1, 1);
+  return monthInfo(d.getFullYear(), d.getMonth(), today);
+}
+
+/** Difference in points between two rates, or null if either is missing. */
+export const delta = (now: number | null, before: number | null) =>
+  now === null || before === null ? null : now - before;
+
+/** Average daily completion per weekday (0 = Sunday) across a year, up to today. */
+export function weekdayRates(data: AppData, year: number, todayIso: string) {
+  const done = Array(7).fill(0);
+  const due = Array(7).fill(0);
+  for (let d = new Date(year, 0, 1); d.getFullYear() === year && iso(d) <= todayIso; d.setDate(d.getDate() + 1)) {
+    if (!tracked(data, iso(d), todayIso)) continue;
+    const [a, b] = dayCounts(data, d);
+    done[d.getDay()] += a;
+    due[d.getDay()] += b;
+  }
+  return done.map((n, i) => pctOf(n, due[i]));
 }
 
 /**

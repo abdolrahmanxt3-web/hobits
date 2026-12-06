@@ -2,12 +2,17 @@ import { useEffect, useState } from "react";
 import { useAppData } from "./store";
 import { MONTHS, monthInfo } from "./logic";
 import { Tracker } from "./components/Tracker";
+import { YearView } from "./components/YearView";
 
 export default function App() {
   const store = useAppData();
   const [today, setToday] = useState(() => new Date());
   const [ym, setYmState] = useState(() => ({ y: today.getFullYear(), m: today.getMonth() }));
-  const setYm = (y: number, m: number) => setYmState({ y, m });
+  const [view, setView] = useState<"month" | "year">("month");
+  const setYm = (y: number, m: number) => {
+    setYmState({ y, m });
+    setView("month");
+  };
 
   // Keep "today" correct if the app stays open past midnight.
   useEffect(() => {
@@ -20,11 +25,23 @@ export default function App() {
   return (
     <div className="app">
       <main>
-        <Tracker store={store} mi={mi} setYm={setYm} />
+        {view === "month" ? (
+          <Tracker store={store} mi={mi} setYm={setYm} />
+        ) : (
+          <YearView
+            store={store}
+            year={ym.y}
+            setYear={(y) => setYmState((s) => ({ ...s, y }))}
+            openMonth={(m) => setYm(ym.y, m)}
+          />
+        )}
       </main>
       <nav className="month-tabs">
+        <button className={`year-tab ${view === "year" ? "on" : ""}`} onClick={() => setView("year")}>
+          السنة {ym.y}
+        </button>
         {MONTHS.map((name, i) => (
-          <button key={name} className={i === ym.m ? "on" : ""} onClick={() => setYm(ym.y, i)}>
+          <button key={name} className={view === "month" && i === ym.m ? "on" : ""} onClick={() => setYm(ym.y, i)}>
             {name}
           </button>
         ))}

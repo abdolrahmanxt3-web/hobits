@@ -5,7 +5,11 @@ import {
   MONTHS,
   WEEKDAYS,
   dailyPct,
+  delta,
+  habitRate,
   habitStats,
+  monthRate,
+  prevMonth,
   isDaily,
   isDone,
   iso,
@@ -38,6 +42,7 @@ export function Tracker({ store, mi, setYm }: Props) {
   const weeks = weeksOf(mi);
   const stats = habitStats(data, mi);
   const tot = totals(stats);
+  const prev = prevMonth(mi);
   const top10 = [...stats].sort((a, b) => b.pct - a.pct || b.actual - a.actual).slice(0, 10);
   const nowYear = new Date().getFullYear();
   const years = [nowYear - 2, nowYear - 1, nowYear, nowYear + 1, nowYear + 2];
@@ -165,6 +170,9 @@ export function Tracker({ store, mi, setYm }: Props) {
                 <div className="overall">
                   <div className="dark-bar">الإحصائيات العامة</div>
                   <Donut pct={tot.pct} />
+                  <div className="vs-prev">
+                    <Delta value={delta(monthRate(data, mi), monthRate(data, prev))} long />
+                  </div>
                 </div>
               </div>
             </td>
@@ -271,7 +279,10 @@ export function Tracker({ store, mi, setYm }: Props) {
                   <div style={{ width: `${pct}%` }} />
                 </div>
               </td>
-              <td className="a-col pct">{pct}%</td>
+              <td className="a-col pct">
+                {pct}%
+                <Delta value={delta(habitRate(data, h, mi), habitRate(data, h, prev))} />
+              </td>
               <td className={`a-col streak ${current > 0 ? "hot" : ""}`}>
                 {current > 0 && <Flame size={12} />}
                 {current}
@@ -357,6 +368,29 @@ export function Tracker({ store, mi, setYm }: Props) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * Change vs last month, in percentage points, comparing the share of scheduled days done
+ * up to today (so a half-finished month is compared fairly with a full one).
+ */
+function Delta({ value, long }: { value: number | null; long?: boolean }) {
+  if (value === null) return long ? <span className="delta none">لا توجد بيانات للشهر الماضي</span> : null;
+  const tip = "مقارنة بالشهر الماضي (نسبة الأيام المنجزة حتى اليوم)";
+  if (Math.abs(value) < 1)
+    return (
+      <span className="delta same" title={tip}>
+        {long ? "= مثل الشهر الماضي" : "="}
+      </span>
+    );
+  const up = value > 0;
+  return (
+    <span className={`delta ${up ? "up" : "down"}`} title={tip}>
+      {up ? "▲" : "▼"}
+      {Math.abs(value)}
+      {long && " عن الشهر الماضي"}
+    </span>
   );
 }
 

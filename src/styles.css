@@ -99,7 +99,13 @@ main { flex: 1; padding: 18px; overflow: auto; }
 .r-habit td.a-first { border-inline-start: 10px solid #fff; }
 .pbar { height: 12px; background: #fff; }
 .pbar > div { height: 100%; background: var(--black); transition: width .25s; }
-.pct { font-weight: 700; }
+.pct { font-weight: 700; white-space: nowrap; min-width: 74px; }
+.delta { font-size: 10.5px; font-weight: 700; margin-inline-start: 4px; }
+.delta.up { color: #1b6e3a; }
+.delta.down { color: #b3261e; }
+.delta.same, .delta.none { color: var(--muted); font-weight: 500; }
+.vs-prev { text-align: center; margin-top: 4px; }
+.vs-prev .delta { font-size: 11.5px; margin: 0; }
 .goal {
   width: 30px; border: none; background: transparent; text-align: center; font-weight: 700; padding: 0;
 }
@@ -244,6 +250,33 @@ main { flex: 1; padding: 18px; overflow: auto; }
 .modal-actions button { border: 1.5px solid var(--black); background: #fff; padding: 8px 0; font-weight: 700; }
 .modal-actions button.primary { background: var(--black); color: #fff; }
 .modal-actions button:disabled { opacity: .5; }
+
+/* year view */
+.sheet-wrap.year { width: min(1180px, 100%); padding: 12px; }
+.year-head { display: grid; grid-template-columns: 180px auto 1fr; gap: 12px; align-items: start; margin-bottom: 14px; }
+.year-nav { display: flex; gap: 4px; }
+.year-nav button {
+  height: 42px; width: 34px; border: 1.5px solid var(--black); background: #fff; display: grid; place-items: center;
+}
+.year-nav button:hover { background: var(--black); color: #fff; }
+.year-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ystat .dark-bar { font-size: 12px; padding: 4px; }
+.yval { background: var(--cell-2); font-weight: 700; font-size: 15px; padding: 8px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.mini {
+  border: none; background: var(--cell); padding: 0 0 10px; text-align: start; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+.mini:hover { outline: 2px solid var(--black); }
+.mini-head { display: flex; justify-content: space-between; background: var(--black); color: #fff; padding: 6px 10px; font-weight: 700; font-size: 13px; }
+.mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 8px 10px 0; }
+.mini-cal .wd { font-size: 10px; color: var(--muted); text-align: center; }
+.mini-cal .day { aspect-ratio: 1; border-radius: 2px; }
+.mini-cal .day.empty { background: #fff; outline: 1px solid #e2e2e2; outline-offset: -1px; }
+.mini-cal .day.is-today { outline: 2px solid #f5c518; outline-offset: -1px; }
+.legend-row { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+.legend-row i { width: 13px; height: 13px; display: inline-block; border-radius: 2px; }
+.month-tabs .year-tab { font-weight: 700; border-inline-end: 1px solid #bcbcbc; }
 
 /* month tabs (like sheet tabs) */
 .month-tabs {
