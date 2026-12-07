@@ -3,6 +3,7 @@ import { useAppData } from "./store";
 import { MONTHS, monthInfo } from "./logic";
 import { Tracker } from "./components/Tracker";
 import { YearView } from "./components/YearView";
+import { FitToScreen } from "./components/FitToScreen";
 
 export default function App() {
   const store = useAppData();
@@ -25,16 +26,18 @@ export default function App() {
   return (
     <div className="app">
       <main>
-        {view === "month" ? (
-          <Tracker store={store} mi={mi} setYm={setYm} />
-        ) : (
-          <YearView
-            store={store}
-            year={ym.y}
-            setYear={(y) => setYmState((s) => ({ ...s, y }))}
-            openMonth={(m) => setYm(ym.y, m)}
-          />
-        )}
+        <FitToScreen>
+          {view === "month" ? (
+            <Tracker store={store} mi={mi} setYm={setYm} />
+          ) : (
+            <YearView
+              store={store}
+              year={ym.y}
+              setYear={(y) => setYmState((s) => ({ ...s, y }))}
+              openMonth={(m) => setYm(ym.y, m)}
+            />
+          )}
+        </FitToScreen>
       </main>
       <nav className="month-tabs">
         <button className={`year-tab ${view === "year" ? "on" : ""}`} onClick={() => setView("year")}>

@@ -21,6 +21,7 @@ import {
 } from "../logic";
 import { HabitMenu } from "./HabitMenu";
 import { SyncPanel } from "./SyncPanel";
+import { ROSE_STAGE_NAMES, Rose, RoseDefs } from "./Rose";
 
 /** Number of analysis columns: goal, actual, left, progress, %, streak, best. */
 const A = 7;
@@ -78,6 +79,7 @@ export function Tracker({ store, mi, setYm }: Props) {
 
   return (
     <div className="sheet-wrap">
+      <RoseDefs />
       <table className="sheet">
         <tbody>
           {/* ---------- top band: settings | daily chart | weekly chart + totals + donut ---------- */}
@@ -134,7 +136,7 @@ export function Tracker({ store, mi, setYm }: Props) {
                     const p = isFuture(d) ? 0 : dailyPct(data, d);
                     return (
                       <div key={d.getDate()} className="bar-slot" title={`${d.getDate()}: ${p}%`}>
-                        <div className="bar" style={{ height: `${p}%` }} />
+                        <div className={`bar ${isToday(d) ? "is-today" : ""}`} style={{ height: `${p}%` }} />
                       </div>
                     );
                   })}
@@ -276,7 +278,7 @@ export function Tracker({ store, mi, setYm }: Props) {
               <td className="a-col">{left}</td>
               <td className="a-prog">
                 <div className="pbar">
-                  <div style={{ width: `${pct}%` }} />
+                  <div className={pct >= 100 ? "full" : ""} style={{ width: `${pct}%` }} />
                 </div>
               </td>
               <td className="a-col pct">
@@ -306,6 +308,31 @@ export function Tracker({ store, mi, setYm }: Props) {
               </td>
             ))}
             <td colSpan={A} />
+          </tr>
+
+          {/* ---------- garden: one rose per day, growing with that day's completion ---------- */}
+          <tr className="r-garden">
+            <td className="name garden-label">
+              <span>حديقتي</span>
+              <small>وردة لكل يوم</small>
+            </td>
+            {mi.days.map((d, i) => (
+              <td key={i} className={dayCls(d, i)}>
+                <Rose pct={isFuture(d) ? 0 : dailyPct(data, d)} future={isFuture(d)} today={isToday(d)} />
+              </td>
+            ))}
+            <td colSpan={A} className="garden-legend">
+              <div className="gl-title">كل وردة تكبر مع إنجاز يومها</div>
+              <div className="gl-steps">
+                {([0, 10, 30, 60, 80, 100] as const).map((p, i) => (
+                  <div key={p} className="gl-step">
+                    <Rose pct={p} />
+                    <span>{ROSE_STAGE_NAMES[i]}</span>
+                    <small>{["0%", "+1%", "25%", "50%", "75%", "100%"][i]}</small>
+                  </div>
+                ))}
+              </div>
+            </td>
           </tr>
 
           {/* ---------- wellness + top 10 ---------- */}
@@ -416,23 +443,35 @@ function Box({ label, value }: { label: string; value: number }) {
 }
 
 function Donut({ pct }: { pct: number }) {
-  const r = 38;
+  const r = 36;
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 100 100" className="donut">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="#cfcfcf" strokeWidth="16" />
+      <defs>
+        <linearGradient id="donut-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3a3a3a" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="none" className="donut-ring" strokeWidth="0.6" />
+      <circle cx="50" cy="50" r={r} fill="none" className="donut-track" strokeWidth="13" />
       <circle
         cx="50"
         cy="50"
         r={r}
         fill="none"
-        stroke="#111"
-        strokeWidth="16"
-        strokeDasharray={`${(pct / 100) * c} ${c}`}
+        className="donut-arc"
+        strokeWidth="13"
+        strokeLinecap={pct > 0 && pct < 100 ? "round" : "butt"}
+        style={{ strokeDasharray: `${(pct / 100) * c} ${c}` }}
         transform="rotate(-90 50 50)"
       />
-      <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="donut-txt">
+      <circle cx="50" cy="50" r="26" fill="#fdfcf8" />
+      <text x="50" y="47" textAnchor="middle" dominantBaseline="central" className="donut-txt">
         {pct}%
+      </text>
+      <text x="50" y="61" textAnchor="middle" className="donut-sub">
+        من الهدف
       </text>
     </svg>
   );
@@ -484,7 +523,7 @@ function WellnessChart({ store, mi }: { store: Store; mi: MonthInfo }) {
       {[10, 52.5, 95].map((y) => (
         <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="#e4e4e4" vectorEffect="non-scaling-stroke" />
       ))}
-      <path d={sleep} fill="none" stroke="#9a9a9a" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+      <path d={sleep} fill="none" stroke="#c5a46d" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
       <path d={mood} fill="none" stroke="#111" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
