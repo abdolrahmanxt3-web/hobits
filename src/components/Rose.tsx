@@ -1,7 +1,7 @@
 /**
  * The rose under each day. It grows with that day's completion:
  * seed → sprout → young plant → growing → bud (75%) → full bloom (100%).
- * Drawn in the app's palette: near-black petals and leaves, champagne-gold edges and heart.
+ * Drawn in the app's palette: near-black petals and leaves, soft grey edges and heart.
  */
 
 export type RoseStage = 0 | 1 | 2 | 3 | 4 | 5;
@@ -40,20 +40,20 @@ export function RoseDefs() {
           <stop offset="1" stopColor="#2e2e2e" />
         </radialGradient>
         <radialGradient id="rz-heart" cx="0.4" cy="0.35" r="0.7">
-          <stop offset="0" stopColor="#f3e2bd" />
-          <stop offset="0.6" stopColor="#c9a66b" />
-          <stop offset="1" stopColor="#8a6a36" />
+          <stop offset="0" stopColor="#e3e3e3" />
+          <stop offset="0.6" stopColor="#aaaaaa" />
+          <stop offset="1" stopColor="#6e6e6e" />
         </radialGradient>
         <radialGradient id="rz-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#d9bd84" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#d9bd84" stopOpacity="0" />
+          <stop offset="0" stopColor="#bfbfbf" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#bfbfbf" stopOpacity="0" />
         </radialGradient>
       </defs>
     </svg>
   );
 }
 
-const GOLD = "#c9a66b";
+const GOLD = "#aaaaaa";
 
 function Leaf({ y, side, s = 1 }: { y: number; side: 1 | -1; s?: number }) {
   // Pointed leaf growing out of the stem at height y.
@@ -149,7 +149,7 @@ export function Rose({ pct, future, today }: { pct: number; future?: boolean; to
                   />
                 ))}
                 <circle cx="16" cy="14" r="2.9" fill="url(#rz-heart)" />
-                <path d="M14.6 13.4 a1.6 1.6 0 1 1 2.4 1.6" stroke="#6b4f22" strokeWidth="0.45" fill="none" />
+                <path d="M14.6 13.4 a1.6 1.6 0 1 1 2.4 1.6" stroke="#525252" strokeWidth="0.45" fill="none" />
               </g>
             )}
           </>

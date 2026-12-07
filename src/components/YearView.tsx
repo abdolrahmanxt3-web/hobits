@@ -19,9 +19,9 @@ interface Props {
   openMonth: (m: number) => void;
 }
 
-/** Shade for a day's completion: light grey (little) → black (most) → gold (perfect day). */
+/** Shade for a day's completion: light grey (little) → black (most). */
 function shade(pct: number) {
-  if (pct >= 100) return "linear-gradient(145deg, #efdcb4, #b8935a)";
+  if (pct >= 100) return "#111111";
   if (pct >= 75) return "#3d3d3d";
   if (pct >= 50) return "#707070";
   if (pct >= 25) return "#a3a3a3";
