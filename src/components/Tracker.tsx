@@ -18,8 +18,8 @@ import { HabitMenu } from "./HabitMenu";
 import { SyncPanel } from "./SyncPanel";
 import { ROSE_STAGE_NAMES, Rose, RoseDefs } from "./Rose";
 
-/** Number of analysis columns: goal, actual, left, progress, %, streak, best. */
-const A = 7;
+/** Number of analysis columns: actual, left, progress, %, streak, best. */
+const A = 6;
 
 interface Props {
   store: Store;
@@ -159,7 +159,6 @@ export function Tracker({ store, mi, setYm }: Props) {
                   </div>
                 </div>
                 <div className="totals">
-                  <Box label="الهدف" value={tot.goal} />
                   <Box label="المنجز" value={tot.done} />
                   <Box label="المتبقي" value={tot.left} />
                 </div>
@@ -198,8 +197,7 @@ export function Tracker({ store, mi, setYm }: Props) {
                 {d.getDate()}
               </th>
             ))}
-            <th className="a-col a-first">الهدف</th>
-            <th className="a-col">الفعلي</th>
+            <th className="a-col a-first">الفعلي</th>
             <th className="a-col">المتبقي</th>
             <th className="a-prog">التقدّم</th>
             <th className="a-col">%</th>
@@ -208,7 +206,7 @@ export function Tracker({ store, mi, setYm }: Props) {
           </tr>
 
           {/* ---------- habits ---------- */}
-          {stats.map(({ habit: h, goal, actual, left, pct, current, best }) => (
+          {stats.map(({ habit: h, actual, left, pct, current, best }) => (
             <tr key={h.id} className={`r-habit ${h.end === mi.key ? "stopping" : ""}`}>
               <td className="name">
                 <input value={h.name} onChange={(e) => store.editHabit(h.id, { name: e.target.value })} />
@@ -246,10 +244,7 @@ export function Tracker({ store, mi, setYm }: Props) {
                   </td>
                 );
               })}
-              <td className="a-col a-first">
-                <span title="عدد أيام هذه العادة في الشهر">{goal}</span>
-              </td>
-              <td className="a-col">{actual}</td>
+              <td className="a-col a-first">{actual}</td>
               <td className="a-col">{left}</td>
               <td className="a-prog">
                 <div className="pbar">
@@ -422,12 +417,9 @@ function Donut({ pct }: { pct: number }) {
         style={{ strokeDasharray: `${(pct / 100) * c} ${c}` }}
         transform="rotate(-90 50 50)"
       />
-      <circle cx="50" cy="50" r="26" fill="#fdfcf8" />
-      <text x="50" y="47" textAnchor="middle" dominantBaseline="central" className="donut-txt">
+      <circle cx="50" cy="50" r="26" fill="#ffffff" />
+      <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="donut-txt">
         {pct}%
-      </text>
-      <text x="50" y="61" textAnchor="middle" className="donut-sub">
-        من الهدف
       </text>
     </svg>
   );
