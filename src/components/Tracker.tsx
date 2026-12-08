@@ -6,7 +6,6 @@ import {
   WEEKDAYS,
   dailyPct,
   habitStats,
-  isDaily,
   isDone,
   iso,
   scheduledOn,
@@ -248,23 +247,7 @@ export function Tracker({ store, mi, setYm }: Props) {
                 );
               })}
               <td className="a-col a-first">
-                {isDaily(h) ? (
-                  <>
-                    <input
-                      className="goal"
-                      inputMode="numeric"
-                      value={h.goal}
-                      title="الهدف: عدد الأيام في الشهر"
-                      onChange={(e) => {
-                        const n = parseInt(e.target.value.replace(/\D/g, ""), 10);
-                        store.editHabit(h.id, { goal: Math.max(1, Math.min(31, n || 1)) });
-                      }}
-                    />
-                    {h.goal > goal && <span className="cap" title="الشهر أقصر من الهدف">*</span>}
-                  </>
-                ) : (
-                  <span title="عدد أيام هذه العادة في الشهر">{goal}</span>
-                )}
+                <span title="عدد أيام هذه العادة في الشهر">{goal}</span>
               </td>
               <td className="a-col">{actual}</td>
               <td className="a-col">{left}</td>

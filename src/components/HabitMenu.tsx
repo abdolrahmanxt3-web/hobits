@@ -34,7 +34,7 @@ export function HabitMenu(p: { store: Store; habit: Habit; monthKey: string; onC
         <button className="hm-link" onClick={() => store.editHabit(h.id, { days: undefined })} disabled={isDaily(h)}>
           كل يوم
         </button>
-        <p className="hm-hint">الأيام غير المحددة تظهر رمادية ولا تُحسب عليك، والهدف يصير عدد أيامها في الشهر.</p>
+        <p className="hm-hint">الأيام غير المحددة تظهر رمادية ولا تُحسب عليك.</p>
 
         <div className="hm-sep" />
         {h.end ? (

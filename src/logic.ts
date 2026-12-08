@@ -178,7 +178,7 @@ export interface HabitStat {
 export function habitStats(data: AppData, mi: MonthInfo): HabitStat[] {
   return visibleHabits(data, mi).map((habit) => {
     const due = mi.days.filter((d) => scheduledOn(habit, d));
-    const goal = isDaily(habit) ? Math.min(habit.goal, mi.total) : due.length;
+    const goal = due.length; // every scheduled day of the month
     const actual = due.filter((d) => isDone(data, iso(d), habit.id)).length;
     const pct = goal ? Math.min(100, Math.round((actual / goal) * 100)) : 0;
     return { habit, goal, actual, left: Math.max(0, goal - actual), pct, ...streaks(data, habit, mi.todayIso) };

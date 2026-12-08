@@ -188,12 +188,6 @@ main { flex: 1; padding: 14px; overflow-x: hidden; }
   animation: grow-x 1s var(--ease) both, shimmer 3.5s linear 1s infinite;
 }
 .pct { font-family: var(--num); font-weight: 700; white-space: nowrap; min-width: 78px; }
-.goal {
-  width: 30px; border: none; background: transparent; text-align: center; padding: 0;
-  font-family: var(--num); font-weight: 700; font-size: 13.5px; border-radius: 3px;
-}
-.goal:focus { outline: 1.5px solid var(--gold); background: #fff; }
-.cap { color: var(--muted); font-size: 10px; }
 
 /* ---------- habit rows ---------- */
 .r-habit td { height: 28px; }

@@ -6,7 +6,7 @@ import { pushPull, supabase } from "./sync";
 export interface Habit {
   id: string;
   name: string;
-  /** Target number of days per month (ignored when `days` is set: the goal is then the scheduled days). */
+  /** Legacy, no longer used: the goal is always the scheduled days of the month. */
   goal: number;
   /** First month (YYYY-MM) the habit appears in. Missing = every month. */
   start?: string;
